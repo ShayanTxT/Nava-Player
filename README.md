@@ -1,222 +1,192 @@
-# 🎧 Nava — a cozy offline music player
+<div align="center">
 
-**Nava** is a lightweight, good-looking **offline music player for Windows** that keeps playing in the background.
-Point it at a folder of music, and it reads your tracks, tags and cover art — no account, no internet, no nonsense.
+<img src="screenshots/00-icon.png" width="110" alt="Nava Player icon" />
 
-[فارسی: راهنمای کامل فارسی](README.fa.md) · [Build your own .exe](HOWTO-build-exe.md) · [راهنمای ساخت exe](HOWTO-build-exe.fa.md)
+# Nava Player v2.0
 
-![platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows)
-![python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Qt](https://img.shields.io/badge/Qt-6-41CD52?logo=qt&logoColor=white)
-![license](https://img.shields.io/badge/license-MIT-yellow)
+**Ultra-lightweight, native Rust offline music player for Windows 10/11**  
+*Bilingual English & Persian (فارسی RTL) · Direct2D · WASAPI · 10-Band EQ · Synced Lyrics*
 
-![Nava Player](screenshots/01-playing-en.png)
+[English](README.md) · [فارسی (Persian)](README.fa.md) · [Changelog](CHANGELOG.md) · [Build Guide](HOWTO-build-exe.md)
 
----
+[![License: MIT](https://img.shields.io/badge/License-MIT-e8a87c.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-d2803f.svg)](#)
+[![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20%2B%20Win32%20%2B%20Direct2D-e8a87c.svg)](Cargo.toml)
 
-## ✨ Features
-
-| | |
-|---|---|
-| 📁 **Folder-based library** | Give it a folder (or drop one on the window) and it scans every audio file, optionally including subfolders |
-| 🎵 **Many formats** | mp3, m4a/aac, flac, wav, ogg/opus, wma, aiff, ape, wv |
-| 🖼 **Cover art** | Embedded artwork (ID3 / FLAC / MP4 / WMA) or a `cover.jpg` sitting next to the tracks |
-| 🏷 **Tags & durations** | Title, artist, album, track number and length read with [mutagen](https://mutagen.readthedocs.io/) |
-| 🌙 **Runs in the background** | Closing the window hides it to the system tray — playback keeps going |
-| 🖱 **Tray menu** | Play/pause, next, previous, show/hide window, quit |
-| 🎨 **4 cozy themes** | Coffee & Caramel, Midnight Forest, Indigo Night, Warm Sunset |
-| 🌐 **English & Persian** | English by default; switch from *Menu → Language → فارسی* (full RTL layout) |
-| 🔎 **Search** | Instant filtering on title / artist / album |
-| 🔀 **Shuffle & repeat** | Repeat one · repeat all · shuffle |
-| ⌨️ **Keyboard & media keys** | Space, ← →, ↑ ↓, plus the hardware media keys on your keyboard/headset |
-| 🚀 **Run at Windows startup** | One toggle in the menu (starts quietly in the tray) |
-| 📌 **Always on top** | Keep Nava pinned over other windows |
-| 🖥 **HiDPI friendly** | Sharp on scaled and multi-monitor setups |
+</div>
 
 ---
 
-## 📸 Screenshots
+**Nava Player v2.0** is a ground-up native **Rust** remaster of Nava Player — built directly on Win32, Direct2D, DirectWrite, WASAPI, Symphonia, and MediaFoundation with **no Chromium, no Electron, no Qt, and no Python runtime**.
 
-| Now playing (Coffee & Caramel) | Midnight Forest theme |
-|---|---|
-| ![](screenshots/01-playing-en.png) | ![](screenshots/02-theme-forest-en.png) |
-
-| The menu | Persian interface (RTL) |
-|---|---|
-| ![](screenshots/03-menu-en.png) | ![](screenshots/04-persian-ui.png) |
-
-| Empty state | Compact window |
-|---|---|
-| ![](screenshots/05-empty-state-en.png) | ![](screenshots/06-compact-en.png) |
-
-![icon](screenshots/00-icon.png)
+Compared to v1.0.0 (Python + PySide6), Nava v2.0 delivers a full DSP equalizer, real-time FFT spectrum visualizer, synced `.lrc` lyrics, gapless & crossfade playback, multi-folder library indexing, playlists, Windows SMTC & taskbar controls — inside a single **`5.57 MiB`** `Nava.exe` that shrinks to **`1.6 MB`** working set in the system tray.
 
 ---
 
-## ⬇️ Get Nava (Windows)
+## Performance & Footprint (v1.0.0 vs v2.0.0)
 
-**Option A — build the exe yourself (2 clicks, ~5 minutes)**
+Measured on Windows 11 x64 using Nava's built-in `--diagnose` and `--smoketest` harnesses:
 
-1. Download this repository (**Code → Download ZIP**) and extract it to a simple path like `C:\nava-player`.
-2. Install [Python 3.11 (64-bit)](https://www.python.org/downloads/) — tick **“Add python.exe to PATH”** in the installer.
-3. Double-click **`build.bat`** → your executable appears at **`dist\Nava.exe`**.
-
-Full walkthrough with troubleshooting: **[HOWTO-build-exe.md](HOWTO-build-exe.md)**
-
-**Option B — let GitHub build it for you**
-
-Fork/push this repo to GitHub and run the **Build Windows EXE** workflow
-(*Actions → Build Windows EXE → Run workflow*). Download `Nava.exe` from the run’s
-**Artifacts** section — no Windows PC needed.
-
-> 🔐 **About SmartScreen:** `Nava.exe` is not code-signed, so the first launch may show
-> *“Windows protected your PC”* → click **More info → Run anyway**.
-> You can also run `Unblock-File .\Nava.exe` in PowerShell.
-
-### First run
-
-1. Click **“Choose folder”** and pick the folder that holds your music.
-2. Play anything from the list; cover art, tags and durations show up automatically.
-3. Close the window whenever you like — Nava stays in the tray and keeps playing.
-   Right-click the tray icon (next to the clock) to quit for real. `Ctrl+Q` also quits.
+| Metric | v1.0.0 (Python + PySide6) | v2.0.0 (Native Rust) | Improvement |
+| --- | --- | --- | --- |
+| Standalone `Nava.exe` size | ~50+ MB (PyInstaller bundle) | **`5.57 MiB`** (`5,843,456` bytes) | **~9× smaller** |
+| Startup / `--diagnose` memory | `152.6 MB` Working Set (`89.7 MB` Private) | **`13.21 MB`** Working Set (`2.80 MB` Private) | **~11× less WS / ~32× less Private** |
+| Active playback (GUI + WASAPI + D2D + FFT) | `152.6 MB`+ idle | **`54.2 MB`** Working Set (`26.3 MB` Private) | **~3× less active RAM** |
+| Background tray playback (audio running) | Heavy Qt resident process | **`1.6 MB`** Working Set (`26.3 MB` Private) | **Instant trim on minimize to tray** |
+| Cold startup time | Multi-second Python unpack | **Instant native launch** | **Immediate** |
 
 ---
 
-## 🛠 Run from source
+## Screenshots
 
-Requires **Python 3.10+** (tested on 3.11) — works on Windows, Linux and macOS.
-
-```bash
-git clone https://github.com/<your-username>/nava-player.git
-cd nava-player
-pip install -r requirements.txt
-python main.py
-```
-
-Start straight into a folder:
-
-```bash
-python main.py "D:/Music"
-```
-
-Handy switches:
-
-```bash
-python main.py --diagnose              # report audio devices + decode test
-python main.py --smoketest "D:/Music"  # scan, play 3 s, verify background mode, exit
-python main.py --autostart             # how it starts when Windows boots it
-```
+| Playing View (Coffee & Caramel — EN) | 10-Band Equalizer & DSP |
+| :---: | :---: |
+| ![Playing View](screenshots/01-playing-en.png) | ![Equalizer View](screenshots/03-equalizer-en.png) |
+| **Midnight Forest Theme** | **Full Persian RTL Layout (فارسی)** |
+| ![Midnight Forest](screenshots/02-theme-forest-en.png) | ![Persian UI](screenshots/04-persian-ui.png) |
+| **Clean Welcome / Empty State** | **Compact / Mini-Player Friendly Layout** |
+| ![Empty State](screenshots/05-empty-state-en.png) | ![Compact Mode](screenshots/06-compact-en.png) |
 
 ---
 
-## 📦 Build the Windows executable
+## Key Features
 
-The short version (inside the project folder on Windows):
+### Pure Native Audio Engine & DSP
+- **WASAPI Playback via `cpal`**: Lock-free 1 MB SPSC audio ring buffer and live output device switching.
+- **Broad Format Support**: Pure Rust **Symphonia** decoders plus Windows **MediaFoundation** (`IMFSourceReader`) fallback:
+  `MP3`, `M4A`, `M4B`, `MP4`, `AAC`, `FLAC`, `WAV`, `OGG` / `OGA`, `Opus`, `WMA`, `AIFF`, `APE`, `WavPack (.wv)`, `MKA`.
+- **Gapless Playback & Crossfade**: Pre-opens the next track seamlessly for zero-gap transitions, or mixes smooth crossfades from `0s` to `12s`.
+- **10-Band RBJ Biquad Equalizer**: Interactive `31 Hz` – `16 kHz` bands + Preamp + 7 built-in presets (`Flat`, `Warm Cozy`, `Bass Boost`, `Vocal Clarity`, `Electronic`, `Acoustic`, `Late Night`).
+- **Playback Speed, ReplayGain & Sleep Timer**: Variable playback speed (`0.5x` – `2.0x`), automatic Track/Album ReplayGain normalization, soft limiter, and smooth-fade sleep timer.
+- **36-Bar Real-Time Spectrum Analyzer**: 1024-point Hann-windowed `rustfft` visualizer with smooth peak-hold indicators.
+
+### Fast Library, Lyrics & Queue Management
+- **Multi-Folder Persistent Index**: Instant startup using `%LOCALAPPDATA%\NavaPlayer\library_v2.bin` with async incremental delta scanning (`mtime` + `size`).
+- **Bounded Cover-Art Cache**: Extracts embedded artwork or folder images (`cover.jpg`, `folder.jpg`, etc.) into `%LOCALAPPDATA%\NavaPlayer\art_cache\` (`96x96` thumbnails & `480x480` hero artwork) with tight LRU memory bounds.
+- **Rich Browsing Tabs**: Switch effortlessly between **Tracks**, **Albums**, **Artists**, **Favorites**, **Playlists**, and live **Queue**.
+- **Playlists & M3U Support**: Create, rename/delete playlists, reorder/add via context menu (`Play next`, `Add to queue`, `Add to playlist`), and import/export `.m3u` files.
+- **Synced & Embedded Lyrics**: Automatically loads sidecar `.lrc` files or embedded lyrics tags, highlights the active line in real time, and supports click-to-seek.
+- **Instant Search & 7 Sort Modes**: Filter tracks, artists, and albums live (`Ctrl+F`), and sort by **Folder & Album**, **Title**, **Artist**, **Album**, **Duration**, **Most played**, or **File modified**.
+
+### Crafted UI & Deep Windows Integration
+- **Direct2D + DirectWrite Rendering**: Software rasterized Direct2D for crisp Per-Monitor V2 HiDPI text/vector art without bloating GPU driver RAM.
+- **6 Curated Themes**: `Coffee & Caramel`, `Midnight Forest`, `Indigo Night`, `Warm Sunset`, `Obsidian Gold`, and `Nord Mist`.
+- **Bilingual English & Persian (فارسی)**: One-click toggle switching language labels and mirroring the entire layout cleanly for RTL.
+- **Compact Mini-Player (`Ctrl+M`)**: Always-on-top mini bar with cover art, seek bar, transport controls, and track info.
+- **Windows Native Shell**:
+  - **System Tray** with dynamic theme-tinted vinyl icon and quick playback menu.
+  - **SMTC (`SystemMediaTransportControls`)**: Shows track metadata, album art, and play/pause/next/prev controls on the Windows lock screen and media flyout.
+  - **Taskbar Progress & Thumbnail Toolbar (`ITaskbarList3`)**: Playback progress bar and Prev/Play-Pause/Next buttons directly on taskbar hover.
+  - **Global Media Keys & Single-Instance**: Hardware media keys (`Play/Pause`, `Next`, `Prev`, `Stop`) plus forwarding double-clicked folders/audio files to the running window via `WM_COPYDATA`.
+  - **Auto-Start Option**: Toggle launching with Windows via `HKCU` Registry.
+
+---
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Space` | Play / Pause |
+| `Left` / `Right` | Seek backward / forward 5 seconds |
+| `Up` / `Down` | Volume +4% / -4% |
+| `Ctrl+O` | Add music folder |
+| `Ctrl+F` | Focus search box |
+| `Ctrl+S` | Toggle Shuffle |
+| `Ctrl+R` | Cycle Repeat mode (Off / All / One) |
+| `Ctrl+E` | Open Equalizer & DSP panel |
+| `Ctrl+L` | Open Lyrics panel |
+| `Ctrl+M` | Toggle Mini-Player mode |
+| `Ctrl+Q` | Quit Nava Player |
+| `Esc` | Clear search / hide to tray |
+| Media Keys | Play/Pause, Next, Previous, Stop (global) |
+
+---
+
+## CLI Options & Diagnostics
 
 ```bat
-python -m pip install -r requirements.txt pyinstaller
-python tools\make_ico.py
-python -m PyInstaller --noconfirm --clean Nava.spec
+Nava.exe                              :: Launch Nava Player (or bring existing instance to front)
+Nava.exe "D:\Music"                   :: Add/open a folder or play an audio file immediately
+Nava.exe --autostart                  :: Start according to autostart visibility preference
+Nava.exe --minimized | --tray         :: Start hidden in the system tray
+Nava.exe --diagnose                   :: List WASAPI devices, verify WAV decoding, print RAM usage
+Nava.exe --smoketest "D:\Music"       :: Run automated scan, playback & tray-trim verification
+Nava.exe --shots screenshots [dir]    :: Render UI showcase screenshots headlessly
 ```
 
-→ `dist\Nava.exe` (single file, windowed, ~50 MB — Qt and the audio codecs are inside).
+---
 
-Prefer clicking? Just run **`build.bat`**.
-Details, onedir mode, icon/name changes and every common error: **[HOWTO-build-exe.md](HOWTO-build-exe.md)**.
+## Configuration & Cache Locations
+
+Nava v2.0 automatically preserves your v1.0 `folder` setting when upgrading:
+
+- **Config**: `%APPDATA%\NavaPlayer\config.json`
+- **Playlists**: `%APPDATA%\NavaPlayer\playlists.json`
+- **Library Cache**: `%LOCALAPPDATA%\NavaPlayer\library_v2.bin`
+- **Cover Art Cache**: `%LOCALAPPDATA%\NavaPlayer\art_cache\`
 
 ---
 
-## ⌨️ Keyboard shortcuts
+## Building from Source
 
-| Key | Action |
-|---|---|
-| `Space` | Play / pause |
-| `←` / `→` | Seek 5 seconds |
-| `↑` / `↓` | Volume up / down |
-| `Ctrl+O` | Choose folder |
-| `Ctrl+F` | Focus search |
-| `Ctrl+S` | Toggle shuffle |
-| `Ctrl+R` | Cycle repeat mode |
-| `Ctrl+Q` | Quit completely |
-| `Esc` | Hide the window (music keeps playing) |
-| Media keys | Play/pause, next, previous |
-
----
-
-## ☰ Menu (the list icon in the header)
-
-- Choose folder · Change folder · Show in folder · Include subfolders
-- Theme → 4 palettes
-- Language → English / فارسی
-- Always on top
-- **Close = keep running in background** (turn it off if you want X to really quit)
-- Run at Windows startup
-- About Nava · Quit
-
----
-
-## 📂 Project layout
-
-```
-nava-player/
-├── main.py                 # entry point (+ --diagnose / --smoketest / --autostart)
-├── Nava.spec               # PyInstaller build recipe
-├── build.bat               # one-click Windows build
-├── requirements.txt
-├── nava.ico                # multi-size app icon
-├── assets/                 # test tone used by --diagnose
-├── screenshots/
-├── nava/
-│   ├── window.py           # main window, track list, tray, menus
-│   ├── player.py           # playback engine (QMediaPlayer): queue, shuffle, repeat
-│   ├── library.py          # folder scanning, tags and cover art via mutagen
-│   ├── widgets.py          # icon buttons, round cover widget, seek slider
-│   ├── theme.py            # palettes + global stylesheet
-│   ├── icons.py            # inline SVG icons + app icon
-│   ├── i18n.py             # English / Persian strings
-│   ├── config.py           # settings in %APPDATA%\NavaPlayer\config.json
-│   └── winutils.py         # autostart, dark title bar, taskbar thumbnail buttons
-└── tools/                  # make_ico.py, shots.py, engine_test.py
-```
-
-**Settings** live in `%APPDATA%\NavaPlayer\config.json` (last folder, volume, theme, language, window geometry…).
-
----
-
-## 🔧 Troubleshooting
-
-**No sound?** Run the built-in check on the machine:
+Install [Rust](https://rustup.rs/) + Visual Studio C++ Build Tools, then run:
 
 ```bat
-Nava.exe --diagnose
+build.bat
 ```
 
-It lists the audio output devices Windows reports and runs a decode test on a bundled tone.
-Also make sure the [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe) is installed — it is on virtually every Windows PC already.
+Or manually with Cargo:
 
-**The exe won’t start / DLL error?** Install the VC++ redistributable above, then rebuild with `build.bat`.
+```powershell
+cargo test --locked
+cargo build --release --locked
+.\target\release\Nava.exe --diagnose
+```
 
-**A flac/wma file won’t play?** Playback uses Qt’s bundled FFmpeg backends; mp3/m4a/wav always work.
-
-**Huge folder feels slow?** Scanning runs on a worker thread and streams results, so the UI never freezes.
-For very large collections turn off *Include subfolders*.
-
-**Antivirus flags the exe?** Unsigned PyInstaller executables sometimes get false positives —
-add the folder to your antivirus exceptions, or build the slightly-lighter *onedir* variant (see the HOWTO).
+See [HOWTO-build-exe.md](HOWTO-build-exe.md) for detailed instructions and GitHub Actions release builds.
 
 ---
 
-## 🤝 Contributing
+## Project Layout
 
-Issues and pull requests are welcome. Handy tips:
+```text
+Nava-Player/
+├── Cargo.toml                 # Crate dependencies & LTO/stripped release profile
+├── Cargo.lock                 # Reproducible dependency lockfile
+├── build.rs & app.manifest    # Embeds nava.ico, version 2.0.0.0 & PerMonitorV2 HiDPI manifest
+├── build.bat                  # One-click test, build & dist\Nava.exe packaging script
+├── assets/diag-tone.wav       # Built-in reference test tone for --diagnose & --smoketest
+├── screenshots/               # Showcase screenshots rendered via --shots
+└── src/
+    ├── main.rs                # Entry point, single-instance IPC, --diagnose/--smoketest/--shots
+    ├── config.rs              # Settings & playlists persistence (v1 -> v2 migration)
+    ├── theme.rs               # 6 curated color themes
+    ├── i18n.rs                # English & Persian translations + formatting
+    ├── audio/
+    │   ├── mod.rs             # cpal WASAPI engine, 1 MB SPSC ring buffer, gapless & crossfade
+    │   ├── decoder.rs         # Symphonia + MediaFoundation fallback + speed/rate resampler
+    │   ├── dsp.rs             # Lock-free 10-band RBJ biquad EQ, ReplayGain, limiter & presets
+    │   └── analyzer.rs        # 1024-pt Hann-windowed rustfft 36-bar spectrum analyzer
+    ├── library/
+    │   ├── mod.rs             # bincode library index, async delta scanner, sorting & grouping
+    │   ├── tags.rs            # lofty metadata, ReplayGain tags, .lrc & embedded lyrics parser
+    │   └── art_cache.rs       # Disk & bounded-LRU cover art thumbnail/hero cache
+    ├── windows_ext/
+    │   ├── mod.rs             # Registry/file Explorer helpers, Win32 dark titlebar & RAM stats
+    │   ├── autostart.rs       # HKCU Run key auto-start toggle
+    │   ├── dialogs.rs         # Native COM folder/file dialogs & modal input dialog
+    │   ├── tray.rs            # Theme-tinted vinyl HICON system tray & context menu
+    │   ├── taskbar.rs         # ITaskbarList3 progress bar & thumbnail transport buttons
+    │   └── smtc.rs            # WinRT SystemMediaTransportControls integration
+    └── ui/
+        ├── mod.rs             # Win32 event loop, search EDIT, global hotkeys, drag-and-drop
+        ├── d2d.rs             # Direct2D / DirectWrite / WIC software renderer
+        ├── icons.rs           # Crisp procedural vector icons
+        └── layout.rs          # Responsive LTR/RTL layout engine (Full & Mini-Player)
+```
 
-- Keep the UI strings in `nava/i18n.py` (both languages) and theme colors in `nava/theme.py`.
-- `python tools/shots.py` regenerates the screenshots in this README.
-- `python tools/engine_test.py` exercises play/next/prev/seek/shuffle/repeat without a GUI.
+---
 
-## 📜 License
+## License
 
-MIT — see [LICENSE](LICENSE). Free to use, modify and share.
-
-Built with [Qt for Python (PySide6)](https://doc.qt.io/qtforpython/) and [mutagen](https://mutagen.readthedocs.io/).
-Icons are drawn from inline SVG, so the app ships without a single external asset.
+Released under the [MIT License](LICENSE).

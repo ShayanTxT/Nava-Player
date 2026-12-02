@@ -1,14 +1,15 @@
 name: Build Windows EXE
 
-# Builds Nava.exe on a real Windows runner, so you don't need a Windows PC
-# (and the artifact is built with a genuine MSVC toolchain + Python).
+# Builds Nava.exe natively with Rust + MSVC on a Windows runner.
 #
-#   Actions -> Build Windows EXE -> Run workflow      -> download the artifact
-#   push a tag like v1.0.0                            -> Nava.exe is attached to the release
+#   Actions -> Build Windows EXE -> Run workflow   -> download Nava.exe artifact
+#   push a tag like v2.0.0                         -> Nava.exe is attached to GitHub Release
 #
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     tags:
       - "v*"
 
@@ -22,26 +23,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          cache: pip
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
 
-      - name: Install dependencies
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run unit tests
+        run: cargo test --locked
+
+      - name: Build Nava.exe (release)
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller
+          cargo build --release --locked
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target\release\Nava.exe dist\Nava.exe -Force
 
-      - name: Generate the application icon
-        run: python tools/make_ico.py
-
-      - name: Build Nava.exe
-        run: python -m PyInstaller --noconfirm --clean --log-level WARN Nava.spec
-
-      - name: Quick sanity check
-        continue-on-error: true          # CI machines have no audio device - that's fine
-        run: dist\Nava.exe --diagnose
+      - name: Sanity check (--diagnose)
+        continue-on-error: true
+        run: dist\Nava.exe --diagnose | Out-Host
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -50,7 +49,7 @@ jobs:
           path: dist/Nava.exe
           if-no-files-found: error
 
-      - name: Attach to GitHub release
+      - name: Attach to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:

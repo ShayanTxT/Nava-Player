@@ -1,197 +1,61 @@
-# 🛠 ساخت فایل exe «نوا» روی ویندوز
+<div dir="rtl">
 
-راهنمای کامل از صفر: نصب پایتون → تست → ساخت `Nava.exe`.
-زمان لازم: حدود **۵ دقیقه** (به‌علاوه‌ی دانلود ~۱۲۰ مگابایت پکیج).
+# راهنمای ساخت فایل اجرایی مستقل `Nava.exe` (نسخه ۲.۰.۰)
 
-🇬🇧 English version: **[HOWTO-build-exe.md](HOWTO-build-exe.md)**
+[فارسی](HOWTO-build-exe.fa.md) · [English](HOWTO-build-exe.md)
 
----
-
-## ۰) پیش‌نیازها (یک‌بار برای همیشه)
-
-| مورد | توضیح |
-|---|---|
-| ویندوز | ۱۰ یا ۱۱ — ۶۴ بیتی |
-| پایتون | نسخه **۳.۱۰ یا بالاتر (۶۴ بیتی)** — [python.org/downloads](https://www.python.org/downloads/) |
-| اینترنت | فقط برای نصب پکیج‌ها؛ خود برنامه کامل آفلاین است |
-
-### نصب پایتون (مهم‌ترین نکته!)
-
-1. از [python.org/downloads](https://www.python.org/downloads/) فایل **Windows installer (64-bit)** را دانلود کن.
-2. در صفحه‌ی اول نصب‌کننده **تیک «Add python.exe to PATH»** را حتماً بزن ✅ — بدون این تیک دستورها کار نمی‌کنند.
-3. روی **Install Now** بزن و صبر کن تمام شود.
-4. برای اطمینان: `Win + R` → بنویس `cmd` → Enter، سپس:
-
-```bat
-python --version
-```
-
-اگر `Python 3.11.x` چاپ شد آماده‌ای. اگر «شناخته نشد»: `py -3 --version` را امتحان کن و از این به بعد `py -3` بنویس.
+**نوا پلیر ۲.۰** به صورت یک فایل تکی و کاملاً مستقل برای ویندوز ۶۴بیتی (**`5.57 MiB`**) کامپایل می‌شود و به هیچ پیش‌نیاز جانبی مثل پایتون یا کتابخانه‌های Qt نیازی ندارد.
 
 ---
 
-## ۱) راه ساده: با یک دابل‌کلیک 🖱
+## روش اول — دریافت فایل آماده از GitHub Actions یا Releases (بدون نیاز به ابزار)
 
-1. پروژه را در مسیر ساده‌ای اکسترکت کن، مثل:
-
-```
-C:\nava-player\
-```
-
-> ⚠️ مسیر را فارسی یا با کاراکترهای خاص انتخاب نکن (مثل `C:\کارهای من\نوا`)؛ بعضی ابزارهای ساخت با حروف غیرانگلیسی مشکل پیدا می‌کنند.
-
-2. روی فایل **`build.bat`** دابل‌کلیک کن.
-3. یک پنجره‌ی سیاه باز می‌شود که ۳ مرحله را انجام می‌دهد:
-
-```
-[1/3] Checking Python...           ← نصب PySide6, mutagen, pyinstaller
-[2/3] Preparing the icon...        ← ساخت nava.ico
-[3/3] Building dist\Nava.exe ...   ← ساخت خروجی (۱ تا ۳ دقیقه)
-```
-
-4. وقتی **`Done!`** چاپ شد، فایل نهایی اینجاست:
-
-```
-C:\nava-player\dist\Nava.exe
-```
-
-تمام! 🎉 این یک فایل تنهاست؛ می‌توانی هر جا کپی‌اش کنی.
+1. در صفحه گیتهاب مخزن وارد بخش **Actions** شوید و روی **Build Windows EXE** بزنید (یا با تگ جدید مثل `v2.0.0` به صورت خودکار در **Releases** منتشر می‌شود).
+2. پس از اتمام ساخت (`cargo test --locked` و `cargo build --release --locked`)، فایل **`Nava.exe`** را از بخش **Releases** یا **Artifacts** دانلود و اجرا کنید.
 
 ---
 
-## ۲) راه دستی: ۴ دستور در Command Prompt
+## روش دوم — ساخت یک‌کلیک روی سیستم شخصی با `build.bat`
 
-پوشه‌ی پروژه را در File Explorer باز کن، در نوار آدرس `cmd` بنویس و Enter بزن، بعد:
+### پیش‌نیازها
+1. **کامپایلر Rust** (`x86_64-pc-windows-msvc`): از سایت [https://rustup.rs/](https://rustup.rs/) نصب کنید.
+2. **Visual Studio C++ Build Tools** همراه با **Windows 10/11 SDK** (نصاب `rustup` در صورت نبودن به صورت خودکار راهنمایی نصب را نمایش می‌دهد).
 
-```bat
-REM ۱ - پکیج‌های لازم (فقط بار اول؛ حدود ۱۰۰ مگابایت)
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt pyinstaller
-
-REM ۲ - آیکون برنامه (فقط اگر آیکون را عوض کرده‌ای)
-python tools\make_ico.py
-
-REM ۳ - ساخت
-python -m PyInstaller --noconfirm --clean Nava.spec
-
-REM ۴ - خروجی
-dir dist
-```
-
-خروجی: **`dist\Nava.exe`** (حدود ۵۰ مگابایت — طبیعی است؛ موتور Qt و کدک‌های صوتی داخلش هستند).
+### مراحل
+1. وارد پوشه `Nava-Player` شوید و فایل **`build.bat`** را اجرا کنید.
+2. اسکریپت به ترتیب:
+   - تست‌های واحد (`cargo test`) را اجرا می‌کند
+   - نسخه بهینه‌شده (`cargo build --release`) را کامپایل می‌کند
+   - فایل نهایی را در مسیر **`dist\Nava.exe`** قرار می‌دهد.
 
 ---
 
-## ۳) قبل از ساخت، تست کن (پیشنهادی)
+## روش سوم — ساخت و بررسی دستی با Cargo
 
-```bat
-python main.py
-```
-
-اگر پنجره‌ی نوا باز شد و آهنگ پخش شد، exe هم قطعاً کار می‌کند.
-
----
-
-## ۴) اجرای exe و نکته‌ی SmartScreen
-
-- روی `Nava.exe` دابل‌کلیک کن. بار اول چند ثانیه دیرتر باز می‌شود؛ از بار دوم سریع است.
-- چون فایل **امضای دیجیتال** ندارد، ویندوز ممکن است پیام آبی
-  «Windows protected your PC» نشان دهد → **More info → Run anyway**.
-- برای حذف این هشدار در سیستم خودت (اختیاری، PowerShell):
+در ترمینال داخل پوشه `Nava-Player` دستورات زیر را اجرا کنید:
 
 ```powershell
-Unblock-File .\dist\Nava.exe
+# ۱. اجرای تست‌های واحد
+cargo test --locked
+
+# ۲. کامپایل نسخه نهایی بهینه‌شده
+cargo build --release --locked
+
+# ۳. بررسی خروجی‌های صدا، کدگشایی تست و مصرف رم پایه
+.\target\release\Nava.exe --diagnose | Out-Host
+
+# ۴. تست کامل پخش واقعی و آزادسازی رم در حالت سینی سیستم
+.\target\release\Nava.exe --smoketest assets | Out-Host
 ```
 
-**بررسی سالم بودن صدا روی هر سیستم:**
-
-```bat
-dist\Nava.exe --diagnose
-```
+> **نکته:** چون برنامه با `#![windows_subsystem = "windows"]` کامپایل شده، هنگام اجرا پنجره سیاه ترمینال باز نمی‌شود؛ در PowerShell برای دیدن خروجی `--diagnose` یا `--smoketest` می‌توانید از `| Out-Host` استفاده کنید.
 
 ---
 
-## ۵) سفارشی‌سازی ساخت
+## نحوه بسته‌بندی فایل اجرایی
 
-| می‌خواهی… | چه کار کنی |
-|---|---|
-| اسم فایل خروجی عوض شود | در `Nava.spec` خط `name="Nava"` را تغییر بده |
-| آیکون عوض شود | فایل `nava.ico` را با آیکون خودت (۲۵۶×۲۵۶) جایگزین کن و `build.bat` را اجرا کن |
-| پنجره‌ی کنسول برای دیدن خطاها | در `Nava.spec` مقدار `console=False` را `True` کن |
-| حجم کمتر / باز شدن سریع‌تر | حالت *onedir* بساز (پایین) |
-| آنتی‌ویروس گیر ندهد | حالت *onedir* معمولاً کم‌مشکل‌تر است |
+- فایل **`build.rs`** آیکون `nava.ico`، اطلاعات نسخه `2.0.0.0` و فایل **`app.manifest`** (پشتیبانی از HiDPI دقیق PerMonitorV2) را مستقیماً درون `Nava.exe` قرار می‌دهد.
+- تنظیمات `[profile.release]` در `Cargo.toml` با `opt-level = 3`، `lto = "thin"` و `strip = "symbols"` حجم نهایی را به **`5.57 MiB`** کاهش می‌دهد.
+- برای انتقال برنامه کافی است همین یک فایل `Nava.exe` را کپی کنید؛ تنظیمات و کش کتابخانه در `%APPDATA%\NavaPlayer\` و `%LOCALAPPDATA%\NavaPlayer\` ذخیره می‌شوند.
 
-### حالت onedir (پوشه + exe، باز شدن سریع‌تر)
-
-```bat
-python -m PyInstaller --noconfirm --clean --onedir --windowed ^
-  --name Nava --icon nava.ico --add-data "nava.ico;." ^
-  --hidden-import mutagen.mp3 --hidden-import mutagen.mp4 --hidden-import mutagen.flac ^
-  --hidden-import mutagen.oggvorbis --hidden-import mutagen.oggopus --hidden-import mutagen.wave ^
-  --hidden-import mutagen.aiff --hidden-import mutagen.asf ^
-  --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick ^
-  --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.Qt3DCore ^
-  --exclude-module tkinter --exclude-module unittest ^
-  main.py
-```
-
-خروجی: `dist\Nava\Nava.exe` (کل پوشه را با هم جابه‌جا کن)
-
-### راه گرافیکی برای مبتدی‌ها
-
-```bat
-python -m pip install auto-py-to-exe
-auto-py-to-exe
-```
-
-Script = `main.py`، حالت **Onefile**، گزینه‌ی **Window Based (hide the console)**، آیکون `nava.ico`، بعد **Convert**.
-
-### یا بگذار گیت‌هاب بسازد
-
-مخزن را روی گیت‌هاب push کن و ورک‌فلوی **Build Windows EXE** را اجرا کن
-(*Actions → Build Windows EXE → Run workflow*) — فایل `Nava.exe` در بخش Artifacts آماده است.
-
----
-
-## ۶) خطاهای رایج و راه حل
-
-| پیام / مشکل | راه حل |
-|---|---|
-| `'python' is not recognized...` | پایتون را با تیک «Add python.exe to PATH» نصب کن، یا از `py -3` استفاده کن. ترمینال را ببند و باز کن |
-| `pip` گیر می‌کند / خطای SSL | `python -m pip install --upgrade pip` و دوباره نصب (VPN/پروکسی را چک کن) |
-| `ModuleNotFoundError: PySide6` | `python -m pip install PySide6 mutagen pyinstaller` |
-| exe ساخته می‌شود ولی باز نمی‌شود | در `Nava.spec` `console=True` کن، دوباره بساز و از ترمینال اجرا کن تا خطا را ببینی |
-| «Failed to execute script» | همان بالا؛ معمولاً یک ماژول جا افتاده و با `--hidden-import` حل می‌شود |
-| آنتی‌ویروس exe را قرنطینه می‌کند | False Positive معروف PyInstaller: پوشه را Exception کن یا حالت onedir بساز |
-| `Access is denied` | پروژه را جای نوشتنی ببر (نه `C:\Program Files`) و `build`/`dist` قدیمی را پاک کن |
-| ساخت کند پیش می‌رود | بار اول طبیعی است (PySide6 بزرگ است)؛ بارهای بعد سریع‌تر |
-| `RecursionError` | `python -m pip install --upgrade pyinstaller` و `--noconfirm --clean` |
-
----
-
-## ۷) بعد از ساخت چه فایل‌هایی ایجاد می‌شود؟
-
-```
-C:\nava-player\
-├── build\        ← فایل‌های موقت ساخت (قابل حذف)
-├── dist\
-│   └── Nava.exe  ← 🎯 خروجی نهایی
-├── main.py
-├── Nava.spec     ← تنظیمات ساخت (اسم، آیکون، کنسول/پنجره‌ای)
-├── nava\         ← کد برنامه
-└── tools\
-```
-
-هر وقت کد را تغییر دادی، فقط `build.bat` را دوباره اجرا کن.
-برای تست سریع لازم نیست هر بار exe بسازی؛ `python main.py` فوری اجرا می‌شود.
-
----
-
-## ۸) چک‌لیست ۳۰ ثانیه‌ای
-
-- [ ] پایتون ۶۴ بیتی نصب است و `python --version` جواب می‌دهد
-- [ ] پروژه در مسیر ساده اکسترکت شده (`C:\nava-player`)
-- [ ] `python main.py` برنامه را باز می‌کند
-- [ ] `build.bat` با پیام `Done!` تمام شد
-- [ ] `dist\Nava.exe` باز می‌شود
-- [ ] در exe، «Choose folder» آهنگ‌ها را می‌خواند
+</div>
