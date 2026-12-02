@@ -10,7 +10,7 @@
 
 1. Push a commit or tag (`v*`, e.g. `v2.0.0`), or open the repository's **Actions** tab on GitHub and run **Build Windows EXE** manually via **Run workflow**.
 2. Wait for the `windows-latest` job (`cargo test --locked` + `cargo build --release --locked`) to finish.
-3. Download **`Nava.exe`** directly from **Releases** (on tag builds) or from the workflow run's **Artifacts** (`Nava-Windows-x64`).
+3. Download **`Nava.exe`** directly from [**Releases**](https://github.com/ShayanTxT/Nava-Player/releases/latest) (on tag builds) or from the workflow run's **Artifacts** (`Nava.exe`).
 
 ---
 

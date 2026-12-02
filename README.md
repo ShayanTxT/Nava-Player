@@ -7,8 +7,9 @@
 **Ultra-lightweight, native Rust offline music player for Windows 10/11**  
 *Bilingual English & Persian (فارسی RTL) · Direct2D · WASAPI · 10-Band EQ · Synced Lyrics*
 
-[English](README.md) · [فارسی (Persian)](README.fa.md) · [Changelog](CHANGELOG.md) · [Build Guide](HOWTO-build-exe.md)
+[English](README.md) · [فارسی (Persian)](README.fa.md) · [**Download Nava.exe (v2.0.0)**](https://github.com/ShayanTxT/Nava-Player/releases/download/v2.0.0/Nava.exe) · [Releases](https://github.com/ShayanTxT/Nava-Player/releases/latest) · [Changelog](CHANGELOG.md) · [Build Guide](HOWTO-build-exe.md)
 
+[![Download Nava.exe](https://img.shields.io/badge/Download-Nava.exe%20v2.0.0%20(5.58%20MiB)-d2803f?style=for-the-badge)](https://github.com/ShayanTxT/Nava-Player/releases/download/v2.0.0/Nava.exe)
 [![License: MIT](https://img.shields.io/badge/License-MIT-e8a87c.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-d2803f.svg)](#)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20%2B%20Win32%20%2B%20Direct2D-e8a87c.svg)](Cargo.toml)

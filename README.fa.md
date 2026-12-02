@@ -7,8 +7,9 @@
 **موزیک‌پلیر آفلاین، بومی و فوق‌سبک برای ویندوز ۱۰ و ۱۱ — بازنویسی کامل با Rust**  
 *دوزبانه فارسی (راست‌به‌چپ کامل) و انگلیسی · Direct2D · WASAPI · اکولایزر ۱۰ بانده · متن هماهنگ ترانه*
 
-[فارسی](README.fa.md) · [English](README.md) · [تغییرات نسخه (Changelog)](CHANGELOG.md) · [راهنمای ساخت Exe](HOWTO-build-exe.fa.md)
+[فارسی](README.fa.md) · [English](README.md) · [**دانلود مستقیم Nava.exe (نسخه ۲.۰.۰)**](https://github.com/ShayanTxT/Nava-Player/releases/download/v2.0.0/Nava.exe) · [صفحه انتشارها (Releases)](https://github.com/ShayanTxT/Nava-Player/releases/latest) · [تغییرات نسخه (Changelog)](CHANGELOG.md) · [راهنمای ساخت Exe](HOWTO-build-exe.fa.md)
 
+[![دانلود Nava.exe](https://img.shields.io/badge/Download-Nava.exe%20v2.0.0%20(5.58%20MiB)-d2803f?style=for-the-badge)](https://github.com/ShayanTxT/Nava-Player/releases/download/v2.0.0/Nava.exe)
 [![License: MIT](https://img.shields.io/badge/License-MIT-e8a87c.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-d2803f.svg)](#)
 [![Built with Rust](https://img.shields.io/badge/Built%20with-Rust%20%2B%20Win32%20%2B%20Direct2D-e8a87c.svg)](Cargo.toml)
